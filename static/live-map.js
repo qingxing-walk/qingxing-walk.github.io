@@ -35,7 +35,7 @@
   const reportRequest=loadReports();
   // Official observations are separate from user reports and are never treated as proof a road is safe.
   async function loadFloodSensors(){
-    const control=document.createElement('div');control.className='flood-sensor-control';
+    const control=document.createElement('div');control.className='maplibregl-ctrl flood-sensor-control';
     const toggle=document.createElement('button');toggle.type='button';toggle.textContent='顯示積水感測站';toggle.setAttribute('aria-pressed','false');
     const label=document.createElement('span');label.setAttribute('role','status');label.textContent='感測資料讀取中';control.append(toggle,label);
     map.addControl({onAdd(){return control},onRemove(){control.remove()}},'top-right');
