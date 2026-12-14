@@ -365,3 +365,7 @@ html[data-map-theme=night] body[data-page=home] #search-status:not(:empty){backg
 /* Home route entry is separate from the bottom navigation. */
 body[data-page=home] .home-route-link{position:absolute;z-index:500;right:12px;bottom:calc(268px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:5px;min-height:38px;padding:8px 12px;background:#fff;border:1px solid #cbdce4;border-radius:10px;color:#17688e;text-decoration:none;font-size:13px;font-weight:700}
 body[data-page=home] .home-route-link:focus-visible{outline:3px solid #efa048;outline-offset:2px}
+
+body[data-page=home] .home-route-link{right:12px;width:40px;height:40px;min-height:40px;padding:9px;border-radius:50%;justify-content:center}
+body[data-page=home] .home-route-link svg{width:22px;height:22px;display:block}
+body[data-page=home] #locate{right:12px}
