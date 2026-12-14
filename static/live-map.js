@@ -135,6 +135,17 @@
     function beginTracking(recenter){if(!navigator.geolocation){$('#tracking-status').textContent='瀏覽器不支援定位。';return}if(watchId!==null){if(recenter&&currentLocation)map.flyTo({center:currentLocation,zoom:17});return}$('#tracking-status').textContent='正在取得位置，請允許瀏覽器定位。';watchId=navigator.geolocation.watchPosition(p=>{const first=!currentLocation;updatePosition(p);if(first||recenter){map.flyTo({center:currentLocation,zoom:17});recenter=false}},(err)=>{$('#tracking-status').textContent=geoError(err);if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;$('#track-location').textContent='◎ 查看我附近的回報'},{enableHighAccuracy:false,timeout:20000,maximumAge:60000});$('#track-location').textContent='停止追蹤位置'}
     $('#track-location').onclick=()=>{if(watchId===null)beginTracking(true);else{navigator.geolocation.clearWatch(watchId);watchId=null;$('#tracking-status').textContent='已停止追蹤，附近回報以上次取得的位置計算。';$('#track-location').textContent='◎ 查看我附近的回報'}};
     $('#locate').onclick=()=>beginTracking(true);
+    // Locate once on entry; do not move the map if the user has already interacted.
+    let initialMapInteracted=false,initialLocatePending=true;
+    map.on('dragstart',()=>{initialMapInteracted=true});
+    map.on('zoomstart',e=>{if(e.originalEvent)initialMapInteracted=true});
+    map.on('click',()=>{initialMapInteracted=true});
+    const locateButton=$('#locate');
+    if(navigator.geolocation){
+      locateButton.setAttribute('aria-label','正在取得目前位置');locateButton.innerHTML='◎<span> 定位中</span>';
+      navigator.geolocation.getCurrentPosition(p=>{if(!initialLocatePending)return;initialLocatePending=false;updatePosition(p);locateButton.setAttribute('aria-label','我的所在位置');locateButton.innerHTML='◎<span> 我的位置</span>';if(!initialMapInteracted)map.flyTo({center:currentLocation,zoom:16})},err=>{if(!initialLocatePending)return;initialLocatePending=false;locateButton.setAttribute('aria-label','定位失敗，點按重試');locateButton.innerHTML='◎<span> 定位失敗</span>';$('#tracking-status').textContent=geoError(err)},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+    }else{locateButton.setAttribute('aria-label','瀏覽器不支援定位');locateButton.innerHTML='◎<span> 無法定位</span>'}
+    window.addEventListener('pagehide',()=>{initialLocatePending=false},{once:true});
     window.addEventListener('pagehide',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId)});
     return;
   }
