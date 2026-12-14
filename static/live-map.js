@@ -2,10 +2,9 @@
   const $=s=>document.querySelector(s),isHome=document.body.dataset.page==='home',status=$('#route-status')||document.createElement('span'),result=$('#route-result'),summary=$('#route-summary'),button=$('#route'),start=$('#start-text'),end=$('#end-text');
   if(typeof maplibregl==='undefined'){ if(isHome&&window.initCctv)window.initCctv(null); $('#map-error').hidden=false; const msg=isHome?$('#tracking-status'):status; const locate=()=>{if(!navigator.geolocation){msg.textContent='此瀏覽器不支援定位。';return}msg.textContent='正在取得位置，請允許定位。';navigator.geolocation.getCurrentPosition(p=>{const {latitude,longitude,accuracy}=p.coords;try{sessionStorage.setItem('qingxing_location',JSON.stringify({latitude,longitude,accuracy,at:Date.now()}))}catch(e){}msg.textContent=`已取得位置（${latitude.toFixed(5)}, ${longitude.toFixed(5)}），但地圖無法載入。`},e=>{msg.textContent=e.code===1?'定位權限被拒絕，請檢查瀏覽器與系統設定。':e.code===3?'定位逾時，請確認裝置定位已開啟。':'目前無法取得位置，請檢查裝置定位服務。'},{timeout:20000,maximumAge:60000})};$('#locate').onclick=locate;if(isHome)$('#track-location').onclick=locate;else if($('#start-current'))$('#start-current').onclick=locate;return; }
   let map;try{map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:[121.5329,25.0421],zoom:16,attributionControl:false});}catch(e){if(isHome&&window.initCctv)window.initCctv(null);$('#map-error').hidden=false;status.textContent='地圖無法啟動，請確認瀏覽器支援地圖顯示。';return;}
-  map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+  map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
   let points=[null,null],markers=[null,null],controller=null,ready=false,reports=[],reportsLoaded=false,activePick=null,openReport=null,searchMarker=null,locationMarker=null,watchId=null,currentLocation=null;
   map.on('load',()=>{
-    const credits=map.getContainer().querySelector('.maplibregl-ctrl-attrib');if(credits){credits.open=false;credits.classList.remove('maplibregl-compact-show')}
     ready=true;
     const style=map.getStyle();
     // Suppress the small local settlement labels while keeping city-level labels.
