@@ -33,6 +33,27 @@
   let reportMarkers=[];
   async function loadReports(){try{const response=await fetch('/api/reports');if(!response.ok)throw Error();const all=await response.json();reports=all.filter(r=>r.state!=='cleared');reportsLoaded=true;reportMarkers.forEach(m=>m.remove());reportMarkers=[];for(const r of reports){const el=document.createElement('button');el.type='button';el.className='report-dot';el.setAttribute('aria-label',`${r.location}：${r.condition}，點選查看照片`);el.addEventListener('click',e=>{e.stopPropagation();showReport(r)});reportMarkers.push(new maplibregl.Marker({element:el}).setLngLat([r.lng,r.lat]).addTo(map))}if(isHome){const recent=$('#recent-reports');recent.replaceChildren();if(!reports.length)recent.textContent='目前沒有積水回報，不代表現場沒有積水。';for(const r of reports.slice(0,5)){const row=document.createElement('button');row.type='button';row.className='recent-report';row.textContent=`${r.location} · ${r.condition}${r.localOnly?'（僅此瀏覽器）':''} · ${new Date(r.updatedAt||r.createdAt).toLocaleString('zh-TW')}　查看照片 ›`;row.onclick=()=>showReport(r);recent.append(row)}}}catch(e){reportsLoaded=false;if(isHome)$('#recent-reports').textContent='共用回報無法載入，請稍後重新整理。'}}
   const reportRequest=loadReports();
+  // Official observations are separate from user reports and are never treated as proof a road is safe.
+  async function loadFloodSensors(){
+    const control=document.createElement('div');control.className='flood-sensor-control';
+    const toggle=document.createElement('button');toggle.type='button';toggle.textContent='顯示積水感測站';toggle.setAttribute('aria-pressed','false');
+    const label=document.createElement('span');label.setAttribute('role','status');label.textContent='感測資料讀取中';control.append(toggle,label);
+    map.addControl({onAdd(){return control},onRemove(){control.remove()}},'top-right');
+    let markers=[];
+    try{
+      const script=document.querySelector('script[src*="live-map.js"]');
+      const dataUrl=new URL('../data/flood-sensors.json',script.src);dataUrl.searchParams.set('t',String(Math.floor(Date.now()/300000)));
+      const response=await fetch(dataUrl);if(!response.ok)throw Error('unavailable');const data=await response.json();
+      if(!Array.isArray(data.stations)||!Number.isFinite(Date.parse(data.updatedAt)))throw Error('invalid');
+      const age=Date.now()-Date.parse(data.updatedAt), stale=age>3600000;
+      label.textContent=(stale?'資料可能過期 · ':'更新於 ')+new Date(data.updatedAt).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      toggle.onclick=()=>{const enabled=toggle.getAttribute('aria-pressed')!=='true';toggle.setAttribute('aria-pressed',String(enabled));toggle.textContent=enabled?'隱藏積水感測站':'顯示積水感測站';markers.forEach(m=>m.remove());markers=[];if(!enabled)return;
+        for(const station of data.stations){if(!Number.isFinite(station.lat)||!Number.isFinite(station.lon))continue;const depth=station.depthCm;const fresh=Number.isFinite(Date.parse(station.observedAt))&&Date.now()-Date.parse(station.observedAt)<3600000&&!stale;const el=document.createElement('button');el.type='button';el.className='flood-sensor-dot';el.dataset.state=!fresh||depth===null?'unknown':depth>0?'wet':'dry';el.setAttribute('aria-label',`${station.name}，水利署積水感測站`);const box=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('p');title.textContent=station.name+'（水利署感測站）';detail.textContent=`${depth===null?'無水深資料':`水深 ${depth} 公分`} · ${station.observedAt?new Date(station.observedAt).toLocaleString('zh-TW'):'觀測時間不明'}${fresh?'':' · 資料可能過期'}。僅代表測站位置，請依現場狀況判斷。`;box.append(title,detail);markers.push(new maplibregl.Marker({element:el}).setLngLat([station.lon,station.lat]).setPopup(new maplibregl.Popup({offset:12}).setDOMContent(box)).addTo(map))}
+      };
+    }catch{toggle.disabled=true;label.textContent='積水感測資料暫時無法使用'}
+  }
+  map.on('load',loadFloodSensors);
+
   function distanceToRoute(point,coords){let best=Infinity;const scaleX=111320*Math.cos(point[1]*Math.PI/180),scaleY=111320;for(let i=1;i<coords.length;i++){const a=coords[i-1],b=coords[i],ax=(a[0]-point[0])*scaleX,ay=(a[1]-point[1])*scaleY,bx=(b[0]-point[0])*scaleX,by=(b[1]-point[1])*scaleY,dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/den)):0;best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy))}return best}
   function routeAlert(coords){const alert=$('#route-alert');if(!reportsLoaded){alert.textContent='無法載入回報資料，無法檢查沿路積水。';return}const nearby=reports.filter(r=>distanceToRoute([r.lng,r.lat],coords)<=50);alert.textContent=nearby.length?`路線 50 公尺內有 ${nearby.length} 筆測試回報：`+nearby.map(r=>`${r.location}（${r.condition}，${new Date(r.createdAt).toLocaleString('zh-TW')}）`).join('、'):'最近 500 筆回報中，路線 50 公尺內沒有標記。這不代表現場沒有積水。'}
   const placeAliases={
