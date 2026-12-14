@@ -369,3 +369,15 @@ body[data-page=home] .home-route-link:focus-visible{outline:3px solid #efa048;ou
 body[data-page=home] .home-route-link{right:12px;width:40px;height:40px;min-height:40px;padding:9px;border-radius:50%;justify-content:center}
 body[data-page=home] .home-route-link svg{width:22px;height:22px;display:block}
 body[data-page=home] #locate{right:12px}
+
+/* Compact camera strip; the handle still opens the nearby panel. */
+body[data-page=home] .home-sheet[data-state=collapsed]{height:108px}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-handle{padding:4px 14px 0}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-grip{margin-bottom:0}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-header>div,body[data-page=home] .home-sheet[data-state=collapsed] .camera-strip-title,body[data-page=home] .home-sheet[data-state=collapsed] .camera-controls{display:none}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-header{justify-content:flex-end;height:20px}
+body[data-page=home] .home-sheet[data-state=collapsed] #sheet-toggle{font-size:11px;padding:1px 4px}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-carousel{padding:3px 0}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-card{height:60px;flex-basis:125px}
+body[data-page=home] #locate{bottom:calc(174px + env(safe-area-inset-bottom))}
+body[data-page=home] .home-route-link{bottom:calc(218px + env(safe-area-inset-bottom))}
