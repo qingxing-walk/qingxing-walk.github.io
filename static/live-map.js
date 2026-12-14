@@ -41,8 +41,7 @@
     map.addControl({onAdd(){return control},onRemove(){control.remove()}},'top-right');
     let markers=[];
     try{
-      const script=document.querySelector('script[src*="live-map.js"]');
-      const dataUrl=new URL('../data/flood-sensors.json',script.src);dataUrl.searchParams.set('t',String(Math.floor(Date.now()/300000)));
+      const dataUrl=new URL('https://raw.githubusercontent.com/zoehou114/qingxing-waterwalk-test/main/data/flood-sensors.json');dataUrl.searchParams.set('t',String(Math.floor(Date.now()/300000)));
       const response=await fetch(dataUrl);if(!response.ok)throw Error('unavailable');const data=await response.json();
       if(!Array.isArray(data.stations)||!Number.isFinite(Date.parse(data.updatedAt)))throw Error('invalid');
       const age=Date.now()-Date.parse(data.updatedAt), stale=age>3600000;
