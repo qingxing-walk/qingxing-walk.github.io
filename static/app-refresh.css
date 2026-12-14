@@ -263,3 +263,7 @@ body[data-page=home] #locate{bottom:calc(292px + env(safe-area-inset-bottom))}
 body[data-page=routes]:not(.route-preview) .panel{max-height:min(40dvh,360px)}
 body[data-page=routes].route-preview .panel{max-height:min(165px,26dvh)}
 
+
+.navigation-location{width:22px;height:22px;border-radius:50%;border:3px solid white;background:#176fc0;display:flex;align-items:center;justify-content:center}
+.navigation-direction{position:absolute;color:#176fc0;font-size:28px;line-height:1;transform-origin:center;top:-22px;left:-6px;width:28px;height:45px;text-align:center;text-shadow:0 0 3px white}
+.navigation-direction[hidden]{display:none}
