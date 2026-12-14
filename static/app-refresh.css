@@ -248,3 +248,18 @@ body[data-page=routes] #navigation .nav-bottom-row{display:flex;align-items:cent
 body[data-page=routes] #navigation #nav-warning{margin:0;color:#617987;font-size:11px;line-height:1.4}
 body[data-page=routes] #navigation #stop-navigation{flex:none;border:0;border-radius:10px;padding:10px 14px;background:#176b9c;color:white;font-weight:700}
 @media(max-width:350px){body[data-page=routes] #navigation .nav-metrics strong{font-size:16px}}
+
+/* Keep the map visible while guidance and compact controls overlay it. */
+body[data-page=routes].navigating #navigation{background:transparent;border:0;border-radius:0;padding:0;margin:0}
+body[data-page=home] .home-sheet[data-state=collapsed]{height:205px}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-handle{padding:7px 16px 3px}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-grip{margin-bottom:4px}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-eyebrow{display:none}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-header h1{font-size:16px}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-card{height:76px;flex-basis:130px}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-card span{display:none}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-card strong{bottom:8px}
+body[data-page=home] #locate{bottom:calc(292px + env(safe-area-inset-bottom))}
+body[data-page=routes]:not(.route-preview) .panel{max-height:min(40dvh,360px)}
+body[data-page=routes].route-preview .panel{max-height:min(165px,26dvh)}
+
