@@ -5,11 +5,11 @@
     [/^(麵包|麵包店|烘焙坊|烘焙店)$/,['bakery']], [/^(早餐|早餐店|早午餐)$/,['breakfast_and_brunch_restaurant']],
     [/^(便利商店|超商)$/,['convenience_store']], [/^(超市|超級市場)$/,['supermarket','grocery_store']],
     [/^(咖啡|咖啡廳|咖啡店|咖啡館)$/,['coffee_shop','cafe']], [/^(飲料|飲料店|手搖飲|手搖飲店)$/,['bubble_tea_shop','tea_room','non_alcoholic_beverage_venue']],
-    [/^(火鍋|火鍋店)$/,['hot_pot_restaurant']], [/^(餐廳|餐館|美食)$/,['restaurant','casual_eatery']],
+    [/^(火鍋|火鍋店)$/,['hot_pot_restaurant'],/火鍋|鍋物|涮涮鍋|麻辣鍋|臭臭鍋/i,/restaurant|eatery|food_and_drink/], [/^(餐廳|餐館|美食)$/,['restaurant','casual_eatery']],
     [/^(診所)$/,['primary_care_or_general_clinic','medical_clinic','medical_center']], [/^(醫院)$/,['hospital']],
     [/^(牙醫|牙科)$/,['dental_clinic','dentist']], [/^(藥局|藥房)$/,['pharmacy_and_drug_store']],
     [/^(銀行)$/,['bank','bank_or_credit_union']], [/^(提款機|atm)$/i,['atm']], [/^(郵局)$/,['post_office']],
-    [/^(公園)$/,['park']], [/^(停車場)$/,['parking']], [/^(捷運站|捷運)$/,['subway_station','metro_station']],
+    [/^(公園)$/,['park']], [/^(停車場)$/,['parking']], [/^(捷運站|捷運|地鐵|地鐵站)$/,['subway_station','metro_station'],/捷運.{0,12}站|捷運站/i,/station|public_transit|travel_and_transportation/],
     [/^(學校)$/,['school']], [/^(圖書館)$/,['library']], [/^(飯店|旅館|酒店)$/,['hotel','lodging']],
     [/^(加油站)$/,['gas_station']], [/^(書店)$/,['bookstore']], [/^(理髮|髮廊|美髮)$/,['hair_salon','barber_shop']],
     [/^(寵物店)$/,['pet_store']], [/^(獸醫|動物醫院)$/,['veterinarian']], [/^(水果店)$/,['fruit_and_vegetable_store']],
@@ -36,7 +36,7 @@
     const term=normal(query),rule=rules.find(([re])=>re.test(query.trim())),radius=1800,dy=radius/111320,dx=dy/Math.max(.3,Math.cos(lat*Math.PI/180)),available=new Set(meta.tiles),ids=[];
     for(let y=Math.floor((lat-dy)*50);y<=Math.floor((lat+dy)*50);y++)for(let x=Math.floor((lon-dx)*50);x<=Math.floor((lon+dx)*50);x++){const id=y+'_'+x;if(available.has(id))ids.push(id)}
     const chunks=await Promise.all(ids.map(tile));let matches=[];
-    for(const list of chunks)for(const p of list){const d=meters(lat,lon,p);if(d>radius)continue;const names=p[0]||[],categories=p[4]||[];if(rule?!categories.some(c=>rule[1].includes(c)):!names.some(n=>normal(n).includes(term)))continue;matches.push({p,d})}
+    for(const list of chunks)for(const p of list){const d=meters(lat,lon,p);if(d>radius)continue;const names=p[0]||[],categories=p[4]||[];const categoryMatch=rule&&(categories.some(c=>rule[1].includes(c))||(rule[2]&&names.some(n=>rule[2].test(n))&&categories.some(c=>rule[3].test(c))));if(rule?!categoryMatch:!names.some(n=>normal(n).includes(term)))continue;matches.push({p,d})}
     matches.sort((a,b)=>a.d-b.d);const seen=new Set(),out=[];
     for(const {p,d} of matches){const name=p[0][0],key=normal(name)+':'+Math.round(p[1]*10000)+':'+Math.round(p[2]*10000);if(seen.has(key))continue;seen.add(key);out.push({type:'Feature',geometry:{type:'Point',coordinates:[p[2],p[1]]},properties:{name,street:p[3]||'',category:(p[4]||[])[0]||'',source:'Overture Maps',distance:d}});if(out.length===30)break}
     return {covered:true,features:out,category:!!rule};
