@@ -278,3 +278,31 @@ body[data-page=routes].route-preview .panel{max-height:min(165px,26dvh)}
 body[data-page=home] .maplibregl-ctrl-top-right{top:145px}
 body[data-page=routes] .maplibregl-ctrl-top-right{top:130px}
 
+
+/* Compact home chrome gives the map more space. */
+body[data-page=home] .home-header{padding:calc(7px + env(safe-area-inset-top)) 12px 7px}
+body[data-page=home] .brand{font-size:19px}
+body[data-page=home] .brand-sub,body[data-page=home] .small{font-size:10px}
+body[data-page=home] .search{padding:5px 0 0}
+body[data-page=home] .search input{padding:8px 10px;font-size:14px;min-height:38px}
+body[data-page=home] .search button{padding:6px 12px;margin:3px}
+body[data-page=home] nav{height:calc(58px + env(safe-area-inset-bottom));padding:2px 10px calc(3px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0}
+body[data-page=home] nav a{min-width:48px;padding:2px;font-size:10px}
+body[data-page=home] nav a span{font-size:19px}
+body[data-page=home] .phone::before{height:calc(58px + env(safe-area-inset-bottom))}
+body[data-page=home] .home-sheet{bottom:calc(58px + env(safe-area-inset-bottom))}
+body[data-page=home] .home-sheet[data-state=collapsed]{height:158px}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-handle{padding:5px 14px 1px}
+body[data-page=home] .home-sheet[data-state=collapsed] .sheet-header h1{font-size:15px}
+body[data-page=home] .home-sheet[data-state=collapsed] #sheet-toggle{font-size:12px;padding:4px 8px}
+body[data-page=home] .home-sheet[data-state=collapsed] #camera-strip{padding:0 14px 3px}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-strip-title{font-size:12px}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-controls{font-size:10px;gap:3px 10px;margin:2px 0 0}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-controls input{width:13px;height:13px}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-carousel{padding:3px 0}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-card{height:51px;flex-basis:110px}
+body[data-page=home] .home-sheet[data-state=collapsed] .camera-card strong{font-size:11px;bottom:4px;left:6px}
+body[data-page=home] #locate{bottom:calc(224px + env(safe-area-inset-bottom));font-size:12px;padding:8px 10px}
+body[data-page=home] .maplibregl-ctrl-top-right{top:106px}
+body[data-page=home] .flood-sensor-control{padding:4px;font-size:10px}
+body[data-page=home] .flood-sensor-control span{font-size:9px}
