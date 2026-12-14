@@ -356,3 +356,8 @@ body[data-page=home] .home-header{background:transparent;box-shadow:none}
 /* Map controls stay out of the way; pinch or double-tap to zoom. */
 .maplibregl-ctrl-group .maplibregl-ctrl-zoom-in,.maplibregl-ctrl-group .maplibregl-ctrl-zoom-out{display:none!important}
 .navigation-direction{position:absolute;top:-18px;left:-7px;width:32px;height:38px;transform-origin:50% 75%;filter:drop-shadow(0 1px 2px #102d40)}
+
+/* Keep branding readable over the dark map after sunset. */
+html[data-map-theme=night] body[data-page=home] .brand{color:#fff}
+html[data-map-theme=night] body[data-page=home] .brand-sub,html[data-map-theme=night] body[data-page=home] .brandline .small{color:#fff}
+html[data-map-theme=night] body[data-page=home] #search-status:not(:empty){background:#fff;color:#173d52;padding:6px 9px;border-radius:4px}
