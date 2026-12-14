@@ -1,0 +1,33 @@
+name: Update flood sensors
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: flood-sensors
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch sensor data
+        run: node --use-system-ca scripts/update-flood-sensors.mjs
+        env:
+          WRA_CLIENT_ID: ${{ secrets.WRA_CLIENT_ID }}
+          WRA_CLIENT_SECRET: ${{ secrets.WRA_CLIENT_SECRET }}
+      - name: Publish sensor data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/flood-sensors.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update flood sensor data'
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
