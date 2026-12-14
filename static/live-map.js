@@ -66,7 +66,7 @@
     out.replaceChildren();if(!query){msg.textContent='請輸入地點名稱。';return}
     msg.textContent='正在取得目前位置，請允許定位…';
     const anchor=await getSearchPosition();if(!current())return;
-    const center=anchor||map.getCenter(), alias=placeAliases[query.toLowerCase()]||placeAliases[query], searchQuery=alias?.query||query, category=/^(捷運|捷運站|地鐵|地鐵站)$/.test(query)?'railway:station':/^(圖書館|書館)$/.test(query)?'amenity:library':null;
+    const center=anchor||map.getCenter(), alias=placeAliases[query.toLowerCase()]||placeAliases[query], cleanedQuery=query.replace(/\s*(飲料店|飲品店|手搖飲料店|手搖飲店|手搖飲)$/,'').trim(), searchQuery=alias?.query||cleanedQuery||query, category=/^(捷運|捷運站|地鐵|地鐵站)$/.test(query)?'railway:station':/^(圖書館|書館)$/.test(query)?'amenity:library':null;
     msg.textContent=category?'正在搜尋附近'+query+'…':'搜尋中…';
     try{
       const queryUrl=bbox=>`https://photon.komoot.io/api/?q=${encodeURIComponent(searchQuery)}&lat=${center.lat}&lon=${center.lng}&limit=30&location_bias_scale=0.1&bbox=${bbox}`;
@@ -78,7 +78,7 @@
       // Complement the name index with nearby OSM objects, including brand tags.
       async function nearbyPlaces(){
         if(!anchor||category||alias||searchQuery.length>40)return [];
-        const brands=[['可不可','可不可熟成紅茶','KEBUKE'],['小七','7-11','7-Eleven','統一超商'],['全家','FamilyMart'],['五十嵐','50嵐','50 Lan'],['星巴克','Starbucks'],['麥當勞','McDonald'],['路易莎','Louisa']];
+        const brands=[['得正','得正飲料','得正茶行'],['可不可','可不可熟成紅茶','KEBUKE'],['小七','7-11','7-Eleven','統一超商'],['全家','FamilyMart'],['五十嵐','50嵐','50 Lan'],['星巴克','Starbucks'],['麥當勞','McDonald'],['路易莎','Louisa']];
         const normalized=s=>s.toLowerCase().replace(/[\s\-]/g,'');
         const terms=brands.find(group=>group.some(name=>normalized(name)===normalized(searchQuery)))||[searchQuery];
         const pattern=terms.map(t=>Array.from(t,c=>'\\.^$*+?()[]{}|'.includes(c)?'\\'+c:c).join('')).join('|');
@@ -96,7 +96,7 @@
       if(alias?.coords)list.push({name:alias.name,coords:alias.coords,dist:distance(alias.coords[1],alias.coords[0]),place:alias.place});
       for(const f of data.features||[]){if(f.geometry?.type!=='Point')continue;const p=f.properties||{},coords=f.geometry.coordinates;if(!Array.isArray(coords)||!Number.isFinite(coords[0])||!Number.isFinite(coords[1]))continue;if((p.countrycode&&p.countrycode.toUpperCase()!=='TW')||coords[0]<118||coords[0]>123||coords[1]<21||coords[1]>26.5)continue;if(alias?.coords&&distanceToRoute(coords,[alias.coords,[alias.coords[0]+0.000001,alias.coords[1]]])<20)continue;let name=p.name||'';if(/^(可不可|可不可熟成紅茶|kebuke)$/i.test(query)&&/^kebuke$/i.test(name))name='可不可熟成紅茶';if(category==='amenity:library'&&/^(library|圖書館)$/i.test(name))name='圖書館（名稱未提供）';if(!name)continue;if(category==='railway:station'&&p.osm_key!=='railway')continue;if(category==='railway:station'&&/[\u4e00-\u9fff]/.test(name)&&!/(站|車站)$/.test(name))name+='站';if(list.some(item=>distance(item.coords[1],item.coords[0])>=0&&Math.abs(item.coords[0]-coords[0])<0.00012&&Math.abs(item.coords[1]-coords[1])<0.00012))continue;const key=name.toLowerCase()+':'+coords.map(x=>x.toFixed(4)).join(',');if(seen.has(key))continue;seen.add(key);const dist=distance(coords[1],coords[0]);const cities={'Taipei':'臺北市','New Taipei':'新北市','Taoyuan':'桃園市','Taiwan':'臺灣'};const place=[cities[p.city]||p.city,p.district,p.street?`${p.street}${p.housenumber||''}`:null].filter(x=>x&&(/[\u4e00-\u9fff]/.test(x))).join('・');list.push({name,coords,dist,place})}
       if(!alias?.coords)list.sort((a,b)=>a.dist-b.dist);msg.textContent=failed&&!list.length?'搜尋服務暫時無法使用，請稍後再試或在地圖選點。':list.length?(category?((anchor?'依目前位置排序':'未取得定位，暫以地圖中心排序')+(category==='railway:station'?'（可能包含火車站）：':'：')):(anchor?'依目前位置由近到遠排序（直線距離）：':'未取得目前位置，暫以地圖中心排序；請允許定位後重試：')):'找不到符合的地點，請換個名稱或在地圖選擇。';
-      for(const item of list.slice(0,8)){const button=document.createElement('button'),title=document.createElement('strong'),detail=document.createElement('span');button.type='button';title.textContent=item.name;const d=item.dist<1000?`約 ${Math.round(item.dist)} 公尺`:`約 ${(item.dist/1000).toFixed(1)} 公里`;detail.textContent=[item.place,d,anchor?'距離目前位置':'距離地圖中心（未取得定位）'].filter(Boolean).join('・');button.append(title,detail);button.onclick=()=>{out.dataset.searchRequest=String(Number(out.dataset.searchRequest||0)+1);onSelect(item.coords,item.name);out.replaceChildren();msg.textContent='已選擇：'+item.name};out.append(button)}
+      for(const item of list.slice(0,8)){const button=document.createElement('button'),title=document.createElement('strong'),detail=document.createElement('span');button.type='button';title.textContent=item.name;const d=item.dist<1000?`約 ${Math.round(item.dist)} 公尺`:`約 ${(item.dist/1000).toFixed(1)} 公里`;detail.textContent=[item.place||'地址未提供，請確認地點',d,anchor?'距離目前位置（直線）':'距離地圖中心（未取得定位）'].join('・');button.append(title,detail);button.onclick=()=>{out.dataset.searchRequest=String(Number(out.dataset.searchRequest||0)+1);onSelect(item.coords,item.name);out.replaceChildren();msg.textContent='已選擇：'+item.name};out.append(button)}
     }catch{if(current())msg.textContent='搜尋服務暫時無法使用，可在地圖上選擇或稍後再試。'}
   }
   if(isHome){
