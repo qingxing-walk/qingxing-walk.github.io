@@ -78,7 +78,9 @@
       // Complement the name index with nearby OSM objects, including brand tags.
       async function nearbyPlaces(){
         if(!anchor||category||alias||searchQuery.length>40)return [];
-        const terms=/^(可不可|可不可熟成紅茶|kebuke)$/i.test(searchQuery)?['可不可','KEBUKE']:[searchQuery];
+        const brands=[['可不可','可不可熟成紅茶','KEBUKE'],['小七','7-11','7-Eleven','統一超商'],['全家','FamilyMart'],['五十嵐','50嵐','50 Lan'],['星巴克','Starbucks'],['麥當勞','McDonald'],['路易莎','Louisa']];
+        const normalized=s=>s.toLowerCase().replace(/[\s\-]/g,'');
+        const terms=brands.find(group=>group.some(name=>normalized(name)===normalized(searchQuery)))||[searchQuery];
         const pattern=terms.map(t=>Array.from(t,c=>'\\.^$*+?()[]{}|'.includes(c)?'\\'+c:c).join('')).join('|');
         const expression=JSON.stringify(pattern), lat=Number(center.lat), lon=Number(center.lng);
         const q=`[out:json][timeout:7];(nwr(around:5000,${lat},${lon})[~"^(name(:zh(-Hant)?)?|brand(:zh(-Hant)?)?)$"~${expression},i];);out center;`;
@@ -87,7 +89,7 @@
         try{const response=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:q}),signal:timerController.signal});if(!response.ok)throw Error();const json=await response.json();return (json.elements||[]).map(x=>{const t=x.tags||{},lon=x.lon??x.center?.lon,lat=x.lat??x.center?.lat;return {geometry:{type:'Point',coordinates:[lon,lat]},properties:{name:t['name:zh-Hant']||t['name:zh']||t.name||t['brand:zh']||t.brand,street:t['addr:street'],housenumber:t['addr:housenumber'],city:t['addr:city']}}})}catch{return []}finally{clearTimeout(timer);searchController.signal.removeEventListener('abort',cancel)}
       }
       const nearbyRequest=nearbyPlaces();
-      let data,failed=false;try{const response=await fetchSearch(url);if(!response.ok)throw Error();data=await response.json();if(!category&&!alias&&!(data.features||[]).length){const broad=await fetchSearch(queryUrl(nationalBox));if(!broad.ok)throw Error();data=await broad.json()}}catch(e){failed=true;data={features:[]}}if(!current())return;
+      let data,failed=false;try{const response=await fetchSearch(url);if(!response.ok)throw Error();data=await response.json();if(!category&&!alias&&!(data.features||[]).length){const nearby=await nearbyRequest;if(nearby.length)data.features=nearby;else{const broad=await fetchSearch(queryUrl(nationalBox));if(!broad.ok)throw Error();data=await broad.json()}}}catch(e){failed=true;data={features:[]}}if(!current())return;
       const nearby=await nearbyRequest;if(!current())return;data.features=[...(data.features||[]),...nearby];if(nearby.length)failed=false;
       const seen=new Set(),list=[];
       const distance=(lat,lon)=>{const r=Math.PI/180,dy=(lat-center.lat)*r,dx=(lon-center.lng)*r,x=Math.sin(dy/2)**2+Math.cos(lat*r)*Math.cos(center.lat*r)*Math.sin(dx/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,x)))};
