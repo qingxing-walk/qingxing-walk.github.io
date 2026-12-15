@@ -430,3 +430,12 @@ body[data-page=home] #sheet-toggle,html[data-map-theme=night] body[data-page=hom
 body[data-page=routes] .maplibregl-ctrl-bottom-right{bottom:calc(min(35dvh,300px) + 60px + env(safe-area-inset-bottom))!important}
 body[data-page=routes].route-preview .maplibregl-ctrl-bottom-right{bottom:calc(min(165px,26dvh) + 60px + env(safe-area-inset-bottom))!important}
 body[data-page=routes].navigating .maplibregl-ctrl-bottom-right{bottom:calc(130px + env(safe-area-inset-bottom))!important}
+
+/* Larger, aligned map actions with clear icons. */
+body[data-page=home] #locate,body[data-page=home] .home-route-link{right:12px;width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #cbdce4;color:#17688e;box-shadow:0 3px 12px #153f5c33}
+body[data-page=home] #locate{bottom:calc(226px + env(safe-area-inset-bottom));font-size:0}
+body[data-page=home] #locate span{display:none}
+body[data-page=home] #locate::before{content:'';width:28px;height:28px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='12' r='2' fill='black'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3'/%3E%3C/svg%3E") center / contain no-repeat}
+body[data-page=home] .home-route-link{bottom:calc(292px + env(safe-area-inset-bottom))}
+body[data-page=home] .home-route-link svg{width:30px;height:30px}
+body[data-page=home] #locate:focus-visible{outline:3px solid #efa048;outline-offset:2px}
