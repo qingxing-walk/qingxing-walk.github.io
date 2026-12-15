@@ -47,15 +47,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.path!='/predict': return self.reply(404,{'error':'not found'})
         try:
             length=int(self.headers.get('Content-Length','0'))
-            if length<=0 or length>LIMIT: return self.reply(413,{'error':'�Ӥ��j�p�ݤp�� 8 MB'})
+            if length<=0 or length>LIMIT: return self.reply(413,{'error':'照片大小需小於 8 MB'})
             ctype=self.headers.get('Content-Type','')
             if not ctype.startswith('multipart/form-data;'): raise ValueError('invalid form')
             msg=BytesParser(policy=default).parsebytes(('Content-Type: '+ctype+'\r\nMIME-Version: 1.0\r\n\r\n').encode()+self.rfile.read(length))
             part=next((p for p in msg.iter_parts() if p.get_param('name',header='content-disposition')=='photo'),None)
             if part is None: raise ValueError('missing photo')
             self.reply(200,predict(part.get_payload(decode=True)))
-        except (ValueError,UnidentifiedImageError,OSError,Image.DecompressionBombError): self.reply(400,{'error':'�L�kŪ���Ӥ��A�Шϥ� JPG�BPNG �� WebP�C'})
-        except Exception: self.reply(500,{'error':'���ѼȮɵL�k�ϥΡA�еy��A�աC'})
+        except (ValueError,UnidentifiedImageError,OSError,Image.DecompressionBombError): self.reply(400,{'error':'無法讀取照片，請使用 JPG、PNG 或 WebP。'})
+        except Exception: self.reply(500,{'error':'辨識暫時無法使用，請稍後再試。'})
 
 if __name__=='__main__':
     ThreadingHTTPServer(('0.0.0.0',PORT),Handler).serve_forever()
