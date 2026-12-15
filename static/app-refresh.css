@@ -439,3 +439,9 @@ body[data-page=home] #locate::before{content:'';width:28px;height:28px;backgroun
 body[data-page=home] .home-route-link{bottom:calc(292px + env(safe-area-inset-bottom))}
 body[data-page=home] .home-route-link svg{width:30px;height:30px}
 body[data-page=home] #locate:focus-visible{outline:3px solid #efa048;outline-offset:2px}
+
+/* Keep both actions below the sheet as it opens. */
+body[data-page=home] #locate,body[data-page=home] .home-route-link{z-index:40;width:48px;height:48px;min-height:48px}
+body[data-page=home] .home-route-link{bottom:calc(282px + env(safe-area-inset-bottom))}
+body[data-page=home] .home-route-link svg{width:26px;height:26px}
+body[data-page=home] #locate::before{width:25px;height:25px}
