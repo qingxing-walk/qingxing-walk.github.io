@@ -1,6 +1,6 @@
 /* Overture Places experimental nearby search, Taipei-area extract 2026-11. */
 (()=>{
-  const root='/qingxing-waterwalk-test/static/overture-places/';
+  const root='/static/overture-places/';
   const rules=[
     [/^(麵包|麵包店|烘焙坊|烘焙店)$/,['bakery']], [/^(早餐|早餐店|早午餐)$/,['breakfast_and_brunch_restaurant']],
     [/^(便利商店|超商)$/,['convenience_store']], [/^(超市|超級市場)$/,['supermarket','grocery_store']],
