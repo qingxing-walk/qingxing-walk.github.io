@@ -19,7 +19,7 @@
     try{
       if(input===allowedPath&&method==='POST'){
         const form=options.body,photo=form.get('photo');if(!photo)return error('請加入照片。',400);
-        const body={lat:Number(form.get('lat')),lng:Number(form.get('lng')),location:String(form.get('location')||''),condition:String(form.get('condition')||''),photo:await thumbnail(photo),token:token()};
+        const body={lat:Number(form.get('lat')),lng:Number(form.get('lng')),location:String(form.get('location')||''),condition:String(form.get('condition')||''),prediction:String(form.get('prediction')||''),photo:await thumbnail(photo),token:token()};
         return await original(configured+input,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
       }
       if(method==='DELETE')return await original(configured+input,{method,headers:{'X-Report-Token':token()}});
