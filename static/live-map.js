@@ -140,7 +140,7 @@
   }
   if(isHome){
     if(window.initCctv) window.initCctv(map);
-    let homeSearchTimer;$('#search-button').onclick=()=>{clearTimeout(homeSearchTimer);search($('#place-search').value.trim(),$('#search-results'),$('#search-status'),(coordinates,name)=>{map.flyTo({center:coordinates,zoom:16});if(searchMarker)searchMarker.remove();searchMarker=new maplibregl.Marker({color:'#176fc0'}).setLngLat(coordinates).setPopup(new maplibregl.Popup().setText(name)).addTo(map)})};
+    let homeSearchTimer;$('#search-button').onclick=()=>{clearTimeout(homeSearchTimer);search($('#place-search').value.trim(),$('#search-results'),$('#search-status'),(coordinates,name)=>{map.flyTo({center:coordinates,zoom:16});if(searchMarker)searchMarker.remove();const box=document.createElement('div'),title=document.createElement('strong'),routeLink=document.createElement('a'),note=document.createElement('p');title.textContent=name;routeLink.textContent='從目前位置規劃路線';routeLink.href='/routes/?'+new URLSearchParams({destination:name,lng:String(coordinates[0]),lat:String(coordinates[1])});routeLink.className='search-route-action';note.textContent='可比較沿途回報，路線不會自動避開積水。';box.append(title,routeLink,note);searchMarker=new maplibregl.Marker({color:'#176fc0'}).setLngLat(coordinates).setPopup(new maplibregl.Popup({offset:20,closeOnClick:false}).setDOMContent(box)).addTo(map);searchMarker.togglePopup()})};
     $('#place-search').addEventListener('input',()=>{clearTimeout(homeSearchTimer);searchControllers.get($('#search-results'))?.abort();$('#search-results').dataset.searchRequest=String(Number($('#search-results').dataset.searchRequest||0)+1);if($('#place-search').value.trim().length>=2)homeSearchTimer=setTimeout(()=>$('#search-button').click(),1400);else $('#search-results').replaceChildren()});
     $('#place-search').addEventListener('keydown',e=>{if(e.key==='Enter')$('#search-button').click()});
     function metersBetween(a,b){const rad=Math.PI/180,dLat=(a[1]-b[1])*rad,dLon=(a[0]-b[0])*rad,x=Math.sin(dLat/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dLon/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,x)))}
@@ -187,5 +187,23 @@
   $('#edit-route').onclick=()=>{clearRoute();status.textContent='可修改起點或終點，再查詢路線。';show()};
   $('#start-navigation').onclick=beginNavigation;$('#stop-navigation').onclick=stopNavigation;window.addEventListener('pagehide',stopNavigation);
   button.onclick=async()=>{if(!points[0]||!points[1]||!ready)return;clearRoute();const active=controller=new AbortController();button.disabled=true;status.textContent='正在查詢步行路線…';try{const pair=points.map(p=>p.coords.join(',')).join(';');const response=await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${pair}?overview=full&geometries=geojson&alternatives=3&steps=true`,{signal:active.signal});if(!response.ok)throw Error();const data=await response.json();if(data.code!=='Ok'||!data.routes?.length)throw Error();if(active!==controller)return;await reportRequest;if(active!==controller)return;const routes=data.routes.filter(x=>x.geometry?.coordinates?.length>1&&x.legs?.length);if(!routes.length)throw Error();const counts=r=>reports.filter(x=>distanceToRoute([x.lng,x.lat],r.geometry.coordinates)<=50).length;const fastest=routes.reduce((a,b)=>a.duration<=b.duration?a:b),fewer=routes.reduce((a,b)=>counts(a)<counts(b)||counts(a)===counts(b)&&a.duration<=b.duration?a:b),options=$('#route-options');options.replaceChildren();function displayRoute(r){selectedRoute=r;for(const b of options.querySelectorAll('button'))b.setAttribute('aria-pressed',String(Number(b.dataset.index)===routes.indexOf(r)));map.getSource('walking-route').setData({type:'Feature',geometry:r.geometry,properties:{}});map.getSource('walking-alternatives').setData({type:'FeatureCollection',features:routes.filter(x=>x!==r).map(x=>({type:'Feature',geometry:x.geometry,properties:{}}))});const bounds=new maplibregl.LngLatBounds();routes.forEach(x=>x.geometry.coordinates.forEach(p=>bounds.extend(p)));const height=map.getContainer().clientHeight;map.fitBounds(bounds,{padding:{top:Math.min(100,height*.2),bottom:Math.min(225,height*.35),left:35,right:35},maxZoom:17});summary.textContent=`步行約 ${Math.max(1,Math.ceil(r.duration/60))} 分鐘・${(r.distance/1000).toFixed(2)} 公里`;routeAlert(r.geometry.coordinates)}routes.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.dataset.index=i;b.textContent=`${r===fastest?'最快':reportsLoaded&&r===fewer?'回報較少':'替代路線 '+i} · ${Math.ceil(r.duration/60)} 分 · ${(r.distance/1000).toFixed(2)} 公里`;b.title=reportsLoaded?`附近 ${counts(r)} 筆積水回報`: '回報資料無法載入';b.onclick=()=>{stopNavigation();displayRoute(r)};options.append(b)});const explanation=document.createElement('p');explanation.textContent=routes.length===1?'路線服務目前只提供一條路線，暫無替代方案。':!reportsLoaded?'回報載入失敗，無法比較積水回報。':'比較路線 50 公尺內的已儲存回報；資料可能不完整，不能保證安全。';options.append(explanation);$('.route-legend').textContent=routes.length>1?'藍色：所選路線　橘色：其他路線':'目前只提供一條路線';result.hidden=false;document.body.classList.add('route-preview');document.querySelector('.panel').scrollTop=0;displayRoute(fastest);status.textContent='請選擇路線，再開始導航。'}catch(err){if(err.name!=='AbortError'&&active===controller)status.textContent='無法取得路線，請確認網路連線或稍後再試。'}finally{if(active===controller){controller=null;show()}}};
+  // A destination selected on the home page is carried into route planning.
+  const incoming=new URLSearchParams(location.search), destName=incoming.get('destination'),rawLat=incoming.get('lat'),rawLng=incoming.get('lng');
+  const destLat=Number(rawLat),destLng=Number(rawLng);
+  if(destName&&destName.length<=200&&rawLat!==null&&rawLng!==null&&Number.isFinite(destLat)&&Number.isFinite(destLng)&&Math.abs(destLat)<=90&&Math.abs(destLng)<=180){
+    history.replaceState(null,'',location.pathname);
+    const begin=()=>{
+      setPoint(1,destLng,destLat,destName);
+      map.flyTo({center:[destLng,destLat],zoom:15});
+      if(!navigator.geolocation){status.textContent='已設定目的地，請選擇起點。';return}
+      status.textContent='已設定目的地，正在取得目前位置…';
+      navigator.geolocation.getCurrentPosition(p=>{
+        if(!points[1]||points[1].coords[0]!==destLng||points[1].coords[1]!==destLat||points[0])return;
+        setPoint(0,p.coords.longitude,p.coords.latitude,'我的所在位置');
+        button.click();
+      },err=>{if(!points[0])status.textContent='已設定目的地。'+geoError(err)+' 請選擇起點。'},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+    };
+    if(ready)begin();else map.once('load',begin);
+  }
 })();
 
