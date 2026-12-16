@@ -445,3 +445,9 @@ body[data-page=home] #locate,body[data-page=home] .home-route-link{z-index:40;wi
 body[data-page=home] .home-route-link{bottom:calc(282px + env(safe-area-inset-bottom))}
 body[data-page=home] .home-route-link svg{width:26px;height:26px}
 body[data-page=home] #locate::before{width:25px;height:25px}
+
+.search-route-action{display:block;margin:10px 0 5px;padding:10px 14px;border-radius:10px;background:#176b9c;color:#fff!important;text-align:center;text-decoration:none;font-weight:700}
+.maplibregl-popup-content p{margin:6px 0 0;line-height:1.4}
+.selected-camera-marker{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#176b9c;color:#fff;box-shadow:0 2px 8px #0008;cursor:pointer}
+.selected-camera-marker svg{width:23px;height:23px}
+.selected-camera-marker:focus-visible,.search-route-action:focus-visible{outline:3px solid #efa048;outline-offset:2px}
